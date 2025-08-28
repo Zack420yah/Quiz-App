@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Fun & Advanced Quiz App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; margin: 0; }
+        .container { max-width: 500px; margin: 40px auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); padding: 32px; }
+        h1 { text-align: center; color: #2d6cdf; }
+        .question { font-size: 1.2em; margin-bottom: 24px; }
+        .options { list-style: none; padding: 0; }
+        .options li { margin-bottom: 12px; }
+        .option-btn {
+            width: 100%; padding: 12px; border: none; border-radius: 8px;
+            background: #e3eafc; color: #2d6cdf; font-size: 1em; cursor: pointer;
+            transition: background 0.2s;
+        }
+        .option-btn:hover { background: #d0dbf7; }
+        .option-btn.correct { background: #b6f7c1; color: #217a3c; }
+        .option-btn.wrong { background: #f7b6b6; color: #7a2121; }
+        .score { text-align: center; font-size: 1.1em; margin-top: 24px; }
+        .next-btn, .restart-btn {
+            display: block; margin: 24px auto 0; padding: 12px 32px;
+            background: #2d6cdf; color: #fff; border: none; border-radius: 8px;
+            font-size: 1em; cursor: pointer; transition: background 0.2s;
+        }
+        .next-btn:hover, .restart-btn:hover { background: #1b4a99; }
+        .progress-bar {
+            height: 8px; background: #e3eafc; border-radius: 4px; margin-bottom: 24px;
+            overflow: hidden;
+        }
+        .progress { height: 100%; background: #2d6cdf; width: 0; transition: width 0.3s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Quiz App</h1>
+        <div class="progress-bar"><div class="progress" id="progress"></div></div>
+        <div id="quiz">
+            <!-- Quiz content will be injected here -->
+        </div>
+        <div class="score" id="score"></div>
+        <button class="next-btn" id="nextBtn" style="display:none;">Next</button>
+        <button class="restart-btn" id="restartBtn" style="display:none;">Restart</button>
+    </div>
+    <script>
+        const questions = [
+            {
+                question: "What is the capital of France?",
+                options: ["Berlin", "Madrid", "Paris", "Rome"],
+                answer: 2
+            },
+            {
+                question: "Which planet is known as the Red Planet?",
+                options: ["Earth", "Mars", "Jupiter", "Venus"],
+                answer: 1
+            },
+            {
+                question: "Who wrote 'Harry Potter'?",
+                options: ["J.K. Rowling", "J.R.R. Tolkien", "Stephen King", "Roald Dahl"],
+                answer: 0
+            },
+            {
+                question: "What is the largest ocean on Earth?",
+                options: ["Atlantic", "Indian", "Arctic", "Pacific"],
+                answer: 3
+            },
+            {
+                question: "Which element has the chemical symbol 'O'?",
+                options: ["Gold", "Oxygen", "Osmium", "Iron"],
+                answer: 1
+            }
+        ];
+
+        let current = 0, score = 0, answered = false;
+
+        function showQuestion() {
+            answered = false;
+            const q = questions[current];
+            document.getElementById('quiz').innerHTML = `
+                <div class="question">${q.question}</div>
+                <ul class="options">
+                    ${q.options.map((opt, i) => `<li><button class="option-btn" onclick="selectOption(${i})">${opt}</button></li>`).join('')}
+                </ul>
+            `;
+            document.getElementById('score').textContent = `Score: ${score} / ${questions.length}`;
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('restartBtn').style.display = 'none';
+            updateProgress();
+        }
+
+        window.selectOption = function(i) {
+            if (answered) return;
+            answered = true;
+            const q = questions[current];
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === q.answer) btn.classList.add('correct');
+                if (idx === i && idx !== q.answer) btn.classList.add('wrong');
+            });
+            if (i === q.answer) score++;
+            document.getElementById('score').textContent = `Score: ${score} / ${questions.length}`;
+            document.getElementById('nextBtn').style.display = current < questions.length - 1 ? 'block' : 'none';
+            document.getElementById('restartBtn').style.display = current === questions.length - 1 ? 'block' : 'none';
+            if (current === questions.length - 1) showFinal();
+        };
+
+        document.getElementById('nextBtn').onclick = function() {
+            current++;
+            showQuestion();
+        };
+
+        document.getElementById('restartBtn').onclick = function() {
+            current = 0; score = 0;
+            showQuestion();
+        };
+
+        function showFinal() {
+            document.getElementById('quiz').innerHTML = `
+                <div class="question">Quiz Complete!</div>
+                <div style="text-align:center;font-size:1.3em;margin:24px 0;">
+                    Your final score: <strong>${score} / ${questions.length}</strong>
+                </div>
+                <div style="text-align:center;">
+                    ${score === questions.length ? "🎉 Perfect! You're a quiz master!" : score > 2 ? "👍 Great job!" : "😅 Try again for a better score!"}
+                </div>
+            `;
+        }
+
+        function updateProgress() {
+            const percent = ((current) / questions.length) * 100;
+            document.getElementById('progress').style.width = percent + '%';
+        }
+
+        showQuestion();
+    </script>
+</body>
+</html>
